@@ -1,19 +1,26 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
+const router = useRouter()
 const sidebarOpen = ref(false)
 
 const navItems = [
   { path: '/dashboard', icon: '&#9632;', label: '仪表盘' },
   { path: '/users', icon: '&#9679;', label: '用户管理' },
-  { path: '/reports', icon: '&#9733;', label: '报告管理' }
+  { path: '/reports', icon: '&#9733;', label: '报告管理' },
+  { path: '/analytics', icon: '&#9733;', label: '数据统计' }
 ]
 
 const currentPage = computed(() => {
   const item = navItems.find(n => route.path.startsWith(n.path))
   return item ? item.label : '管理后台'
+})
+
+const username = computed(() => {
+  const user = localStorage.getItem('admin_user')
+  return user ? JSON.parse(user).username : '管理员'
 })
 
 function toggleSidebar() {
@@ -22,6 +29,12 @@ function toggleSidebar() {
 
 function closeSidebar() {
   sidebarOpen.value = false
+}
+
+function logout() {
+  localStorage.removeItem('admin_token')
+  localStorage.removeItem('admin_user')
+  router.push('/login')
 }
 </script>
 
@@ -61,6 +74,15 @@ function closeSidebar() {
         <span style="font-size: 13px; color: var(--color-text-muted);">
           {{ new Date().toLocaleDateString('zh-CN') }}
         </span>
+        <span style="font-size: 13px; color: var(--color-text-muted); margin-left: 16px;">
+          {{ username }}
+        </span>
+        <button 
+          @click="logout" 
+          style="margin-left: 16px; padding: 6px 12px; font-size: 13px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; cursor: pointer;"
+        >
+          退出
+        </button>
       </div>
     </header>
     <div class="page-body">
